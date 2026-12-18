@@ -1,0 +1,10 @@
+{
+  "name": "電子レンジ加熱時間変換",
+  "short_name": "レンジ時間変換",
+  "description": "電子レンジのワット数と加熱時間から、別のワット数での加熱時間を計算するアプリです。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#1f4e79",
+  "lang": "ja"
+}

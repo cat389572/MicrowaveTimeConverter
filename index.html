@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f4e79">
+  <title>電子レンジ加熱時間変換</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>電子レンジ加熱時間変換</h1>
+    <p class="subtitle">ワット数に合わせて加熱時間を10秒単位で計算します</p>
+  </header>
+
+  <main class="container">
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <section class="card" aria-labelledby="source-watt-heading">
+      <h2 id="source-watt-heading">1. 元のワット数</h2>
+      <div id="source-primary-buttons" class="watt-grid watt-grid-primary" role="group" aria-label="よく使う元のワット数"></div>
+      <div id="source-preset-buttons" class="watt-grid" role="group" aria-label="その他の元のワット数"></div>
+      <div class="input-row">
+        <label for="source-watt-input">自由入力 (W)</label>
+        <input id="source-watt-input" type="number" inputmode="numeric" min="10" max="5000" step="10" placeholder="例: 500">
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="source-time-heading">
+      <h2 id="source-time-heading">2. 元の加熱時間</h2>
+      <div class="time-inputs">
+        <div class="input-row">
+          <label for="source-minutes-input">分</label>
+          <input id="source-minutes-input" type="number" inputmode="numeric" min="0" max="180" step="1" placeholder="0">
+        </div>
+        <div class="input-row">
+          <label for="source-seconds-input">秒</label>
+          <input id="source-seconds-input" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0">
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="target-watt-heading">
+      <h2 id="target-watt-heading">3. 変換先のワット数</h2>
+      <div id="target-primary-buttons" class="watt-grid watt-grid-primary" role="group" aria-label="よく使う変換先のワット数"></div>
+      <div id="target-preset-buttons" class="watt-grid" role="group" aria-label="その他の変換先のワット数"></div>
+      <div class="input-row">
+        <label for="target-watt-input">自由入力 (W)</label>
+        <input id="target-watt-input" type="number" inputmode="numeric" min="10" max="5000" step="10" placeholder="例: 600">
+      </div>
+    </section>
+
+    <section class="card result-card" aria-labelledby="result-heading">
+      <h2 id="result-heading">変換結果 (10秒単位・四捨五入)</h2>
+      <p id="result-main" class="result-main">時間を入力してください</p>
+      <p id="result-detail" class="result-detail"></p>
+      <div class="actions">
+        <button id="reset-button" type="button" class="secondary-button">入力をリセット</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p id="app-version">バージョン: 確認中...</p>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
