@@ -513,12 +513,27 @@ async function checkForVersionUpdate() {
       renderBanners();
       // 更新による自動リロード時は誤操作防止ダイアログを出さない
       state.hasUnsavedInput = false;
+      await clearAppCachesAndUpdateWorker();
       window.setTimeout(() => {
         window.location.reload();
       }, RELOAD_DELAY_MS);
     }
   } catch (error) {
     // ネットワーク一時断などでは既存画面の操作を継続する
+  }
+}
+
+async function clearAppCachesAndUpdateWorker() {
+  if ("caches" in window) {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => caches.delete(key)));
+  }
+
+  if ("serviceWorker" in navigator) {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) {
+      await registration.update();
+    }
   }
 }
 
