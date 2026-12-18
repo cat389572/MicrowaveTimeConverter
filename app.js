@@ -32,6 +32,8 @@ function cacheElements() {
   elements.sourceWattInput = document.getElementById("source-watt-input");
   elements.sourceMinutesInput = document.getElementById("source-minutes-input");
   elements.sourceSecondsInput = document.getElementById("source-seconds-input");
+  elements.sourceTimePresets = document.getElementById("source-time-presets");
+  elements.sourceTimeAdjustments = document.getElementById("source-time-adjustments");
   elements.targetPrimaryButtons = document.getElementById("target-primary-buttons");
   elements.targetPresetButtons = document.getElementById("target-preset-buttons");
   elements.targetWattInput = document.getElementById("target-watt-input");
@@ -82,6 +84,7 @@ async function initializeApp() {
 
     renderWattButtons("source");
     renderWattButtons("target");
+    renderTimeButtons();
     syncInputsFromState();
     updateAppState();
   } catch (error) {
@@ -116,6 +119,10 @@ async function fetchAndValidateConfig() {
 
   if (!Array.isArray(data.primaryWatts) || !Array.isArray(data.presetWatts)) {
     throw new Error("config.json のワット数一覧が不正です");
+  }
+
+  if (!Array.isArray(data.presetTimesSeconds) || !Array.isArray(data.timeAdjustmentsSeconds)) {
+    throw new Error("config.json の時間ボタン設定が不正です");
   }
 
   return data;
@@ -160,6 +167,70 @@ function createWattButton(role, watt) {
     updateAppState();
   });
   return button;
+}
+
+function renderTimeButtons() {
+  elements.sourceTimePresets.replaceChildren();
+  elements.sourceTimeAdjustments.replaceChildren();
+
+  for (const totalSeconds of state.config.presetTimesSeconds) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "time-button time-preset-button";
+    button.dataset.seconds = String(totalSeconds);
+    button.textContent = formatTimeLabel(totalSeconds);
+    button.addEventListener("click", () => {
+      setTotalSourceSeconds(totalSeconds);
+    });
+    elements.sourceTimePresets.appendChild(button);
+  }
+
+  for (const deltaSeconds of state.config.timeAdjustmentsSeconds) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "time-button time-button-adjust";
+    button.textContent = formatAdjustmentLabel(deltaSeconds);
+    button.addEventListener("click", () => {
+      adjustSourceSeconds(deltaSeconds);
+    });
+    elements.sourceTimeAdjustments.appendChild(button);
+  }
+}
+
+function formatTimeLabel(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  if (minutes > 0 && seconds > 0) {
+    return `${minutes}分${seconds}秒`;
+  }
+  if (minutes > 0) {
+    return `${minutes}分`;
+  }
+  return `${seconds}秒`;
+}
+
+function formatAdjustmentLabel(deltaSeconds) {
+  const sign = deltaSeconds > 0 ? "+" : "-";
+  return `${sign}${formatTimeLabel(Math.abs(deltaSeconds))}`;
+}
+
+function setTotalSourceSeconds(totalSeconds) {
+  const maxTotalSeconds = state.config.maxMinutes * 60 + state.config.maxSeconds;
+  const clamped = Math.max(0, Math.min(maxTotalSeconds, totalSeconds));
+  const minutes = Math.floor(clamped / 60);
+  const seconds = clamped % 60;
+
+  state.minutesText = clamped === 0 ? "" : String(minutes);
+  state.secondsText = clamped === 0 ? "" : String(seconds);
+  syncInputsFromState();
+  updateAppState();
+}
+
+function adjustSourceSeconds(deltaSeconds) {
+  const currentMinutes = /^\d+$/.test(state.minutesText) ? Number(state.minutesText) : 0;
+  const currentSeconds = /^\d+$/.test(state.secondsText) ? Number(state.secondsText) : 0;
+  const currentTotal = currentMinutes * 60 + currentSeconds;
+  setTotalSourceSeconds(currentTotal + deltaSeconds);
 }
 
 function handleWattInput(role, rawValue) {
@@ -227,6 +298,20 @@ function updateButtonSelection() {
     const watt = Number(button.dataset.watt);
     const activeWatt = role === "source" ? state.sourceWatt : state.targetWatt;
     button.classList.toggle("is-selected", watt === activeWatt);
+  }
+
+  const isMinutesValid = state.minutesText === "" || /^\d+$/.test(state.minutesText);
+  const isSecondsValid = state.secondsText === "" || /^\d+$/.test(state.secondsText);
+  const currentTotalSeconds =
+    isMinutesValid && isSecondsValid
+      ? (state.minutesText === "" ? 0 : Number(state.minutesText)) * 60 +
+        (state.secondsText === "" ? 0 : Number(state.secondsText))
+      : -1;
+
+  const timeButtons = document.querySelectorAll(".time-preset-button");
+  for (const button of timeButtons) {
+    const presetSeconds = Number(button.dataset.seconds);
+    button.classList.toggle("is-selected", presetSeconds === currentTotalSeconds && currentTotalSeconds > 0);
   }
 }
 

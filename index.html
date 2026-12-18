@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1f4e79">
+  <meta name="theme-color" content="#c2410c">
   <title>電子レンジ加熱時間変換</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./style.css">
@@ -30,6 +30,8 @@
 
     <section class="card" aria-labelledby="source-time-heading">
       <h2 id="source-time-heading">2. 元の加熱時間</h2>
+      <div id="source-time-presets" class="time-grid" role="group" aria-label="よく使う加熱時間"></div>
+      <div id="source-time-adjustments" class="time-adjust-grid" role="group" aria-label="加熱時間の増減"></div>
       <div class="time-inputs">
         <div class="input-row">
           <label for="source-minutes-input">分</label>

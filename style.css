@@ -1,18 +1,18 @@
 :root {
-  --bg-color: #f5f7fa;
+  --bg-color: #fff8f3;
   --card-bg: #ffffff;
   --text-color: #1f2937;
   --muted-color: #4b5563;
-  --border-color: #d1d5db;
-  --primary-color: #1f4e79;
-  --primary-hover: #163a5a;
-  --primary-soft: #e6eff8;
+  --border-color: #e5d5c8;
+  --primary-color: #c2410c;
+  --primary-hover: #9a3412;
+  --primary-soft: #fff1e6;
   --error-bg: #fef2f2;
   --error-border: #dc2626;
   --error-text: #991b1b;
-  --status-bg: #eff6ff;
-  --status-border: #2563eb;
-  --status-text: #1e40af;
+  --status-bg: #fff7ed;
+  --status-border: #ea580c;
+  --status-text: #9a3412;
 }
 
 * {
@@ -101,9 +101,48 @@ body {
 
 .watt-button:focus-visible,
 input:focus-visible,
-.secondary-button:focus-visible {
-  outline: 3px solid #2563eb;
+.secondary-button:focus-visible,
+.time-button:focus-visible {
+  outline: 3px solid #ea580c;
   outline-offset: 2px;
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.time-adjust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.time-button {
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: var(--text-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.time-button.is-selected {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.time-button-adjust {
+  background-color: var(--primary-soft);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 
 .time-inputs {
